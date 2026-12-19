@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Turkey nuclear sites</title>
-<meta name="claude:search" content="Draft interactive map dashboard of Turkey's three planned nuclear power plant sites: Akkuyu, Sinop and the Thrace candidates. Pick a site to zoom in, switch agriculture, labor and nuclear layers, and read a side panel with district crop data, regional labor charts, reactor timelines of comparison plants and a placeholder simulation panel. A choropleth map app in the style of a planning atlas.">
+<meta name="claude:search" content="Draft interactive map dashboard of Turkey's three planned nuclear power plant sites: Akkuyu, Sinop and the Thrace candidates. Pick a site to zoom in, switch Agriculture, Labor and Nuclear pages, read district crop data, regional labor charts, comparison-plant timelines and the Evidence page with difference-in-differences and synthetic control results. A choropleth map app in the style of a planning atlas.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Cinzel:wght@500;600&family=Montserrat:wght@400;500;600&display=swap">
 <style>
@@ -16,7 +16,7 @@
 --nuc:light-dark(#5e1f45,#c98aab);--line:light-dark(#e4ddcf,#2f2c25);--panel:light-dark(#fbf9f4,#18170f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0}body{min-height:600px}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 Montserrat,system-ui,sans-serif;overflow:auto;display:grid;grid-template-rows:auto 1fr}
 header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px max(16px,2vw);border-bottom:1px solid var(--line)}
 h1{font:700 clamp(26px,2.8vw,36px)/1.05 'Cormorant Garamond',Georgia,serif;margin:0;cursor:pointer}
@@ -30,10 +30,10 @@ button,select,input{font:inherit;font-size:16px;color:inherit}
 .chip.l[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--lab);outline-offset:2px}
 .sep{width:1px;height:28px;background:var(--line)}
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,430px);min-height:max(560px,calc(100vh - 64px))}
-#map{background:var(--sea);min-height:560px;position:relative}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,430px);min-height:0}
+#map{background:var(--sea);min-height:0;position:relative}
 .leaflet-container{background:var(--sea);font:inherit}
-aside{border-left:1px solid var(--line);background:var(--panel);display:grid;grid-template-rows:1fr;min-height:0}
+aside{border-left:1px solid var(--line);background:var(--panel);display:grid;grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
 #pages{align-items:center;flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}header>.sep{display:none}
 main.wide{grid-template-columns:minmax(0,1fr) minmax(420px,56%)}
 .fig{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:zoom-in;display:block}
@@ -70,7 +70,17 @@ svg.chart text{font-size:12px;fill:var(--mute)}
 #loading{position:absolute;inset:auto 0 0 0;padding:8px 16px;font-size:14px;color:var(--mute)}
 .leaflet-tooltip{font:13px Montserrat,sans-serif}
 .bar span:last-child,.kv,svg.chart text{font-variant-numeric:tabular-nums}
-@media(max-width:820px){body{overflow:auto;display:block}main{display:block}#map{height:58vh}aside{border-left:0;border-top:1px solid var(--line)}.pane{overflow:visible}}
+main.full{grid-template-columns:minmax(0,1fr)}main.full #map{display:none}main.full aside{border-left:0}main.full .pane{max-width:1100px;margin:0 auto;width:100%;padding:20px max(18px,3vw) 40px}
+.legend-ctl{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;min-width:170px;line-height:1.35}
+.legend-ctl .grad{height:10px;border-radius:2px;margin:4px 0 2px}.legend-ctl .ends{display:flex;justify-content:space-between;color:var(--mute);font-variant-numeric:tabular-nums}
+.hero{border:1px solid var(--line);border-left:4px solid var(--copper);border-radius:8px;padding:12px 14px;margin:6px 0 14px;background:var(--bg)}
+.hero p{margin:4px 0}.hero a,.lnk{color:var(--copper);cursor:pointer;text-decoration:underline}
+.note{font-size:14px;background:var(--line);border-radius:6px;padding:8px 10px;margin:8px 0}
+dl.gl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:14px}dl.gl dt{font-weight:600}dl.gl dd{margin:0;color:var(--mute)}
+.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+svg.chart circle.hit{fill:transparent;cursor:default}svg.chart circle.hit:hover{fill:var(--ink)}
+@media(max-width:820px){body{overflow:auto;display:block}main{display:block}#map{height:58vh}aside{border-left:0;border-top:1px solid var(--line);overflow:visible}.pane{overflow:visible}
+  header{padding:8px 10px;gap:6px}h1{font-size:24px}.chip{min-height:34px;padding:4px 10px;font-size:14px}.chip.l{font-size:12px;letter-spacing:.08em}#pages{gap:5px}#pages .sep{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #tour-ring{position:fixed;z-index:2000;border-radius:12px;box-shadow:0 0 0 9999px rgba(15,13,10,.55);outline:3px solid var(--copper);transition:all .25s;pointer-events:none}
 #tour-card{position:fixed;z-index:2001;width:min(360px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
@@ -86,7 +96,6 @@ svg.chart text{font-size:12px;fill:var(--mute)}
 <header>
   <h1 id="home" title="Back to the national map">Turkey nuclear sites</h1>
   <nav id="sites" aria-label="Sites"></nav>
-  <span class="sep"></span>
   <button class="chip" id="tour-btn" title="Show the intro tour" style="margin-left:auto">? Tour</button>
   <nav id="pages" aria-label="Pages">
     <button class="chip l info" style="--c:var(--ink)" data-p="info" aria-pressed="true">Info</button>
@@ -106,13 +115,13 @@ svg.chart text{font-size:12px;fill:var(--mute)}
     <div class="pane" id="evidence" hidden></div>
     <div class="pane" id="policy" hidden>
       <h2>Policy and promises</h2>
-      <p class="mute">Placeholder. Filled by the legal arm. Compares Turkey's rules and official promises with the comparison countries, and checks promises against the simulation.</p>
+      <div class="note"><b>Still to be filled by the legal arm.</b> This page will compare Turkey's nuclear rules and official promises with the comparison countries (Belarus, India, UAE, South Korea, Romania, USA), and check each promise against what plants abroad actually did.</div>
       <h3>Rules: Turkey vs comparison countries</h3>
-      <table class="pt"><tr><th>Topic</th><th>Turkey</th><th>Comparators</th><th>Gap?</th></tr>
-      <tr><td>Siting and licensing</td><td>…</td><td>…</td><td>…</td></tr><tr><td>Environmental impact assessment</td><td>…</td><td>…</td><td>…</td></tr>
-      <tr><td>Independent regulator</td><td>…</td><td>…</td><td>…</td></tr><tr><td>Nuclear liability and insurance</td><td>…</td><td>…</td><td>…</td></tr>
-      <tr><td>Waste and decommissioning fund</td><td>…</td><td>…</td><td>…</td></tr><tr><td>Land expropriation and compensation</td><td>…</td><td>…</td><td>…</td></tr>
-      <tr><td>Local jobs and procurement</td><td>…</td><td>…</td><td>…</td></tr><tr><td>Public participation</td><td>…</td><td>…</td><td>…</td></tr></table>
+      <table class="pt"><tr><th>Topic</th><th>Turkey</th><th>Comparators</th><th>Gap?</th><th>Source</th></tr>
+      <tr><td>Siting and licensing</td><td>…</td><td>…</td><td>…</td><td>…</td></tr><tr><td>Environmental impact assessment</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+      <tr><td>Independent regulator</td><td>…</td><td>…</td><td>…</td><td>…</td></tr><tr><td>Nuclear liability and insurance</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+      <tr><td>Waste and decommissioning fund</td><td>…</td><td>…</td><td>…</td><td>…</td></tr><tr><td>Land expropriation and compensation</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+      <tr><td>Local jobs and procurement</td><td>…</td><td>…</td><td>…</td><td>…</td></tr><tr><td>Public participation</td><td>…</td><td>…</td><td>…</td><td>…</td></tr></table>
       <h3>Promises vs what the comparison plants show</h3>
       <table class="pt"><tr><th>Promise</th><th>Source</th><th>Simulated</th><th>Holds?</th></tr>
       <tr><td>Local jobs</td><td>…</td><td>…</td><td>…</td></tr><tr><td>Farmland affected</td><td>…</td><td>…</td><td>…</td></tr><tr><td>Regional growth</td><td>…</td><td>…</td><td>…</td></tr></table>
@@ -143,12 +152,13 @@ const fmt=(v,d=1)=>v==null||isNaN(v)?'–':Number(v).toLocaleString('en',{maximu
 
 // Site groups shown in the header: each Turkish site, its province and NUTS-2 region
 const SITES={
-  akkuyu:{label:'Akkuyu',province:'Mersin',nuts2:'TR62',points:['akkuyu'],status:'Under construction since April 2018: 4 × 1,114 MW VVER-1200 (Rosatom). Unit 1 not yet in commercial operation in our data.'},
+  akkuyu:{label:'Akkuyu',province:'Mersin',nuts2:'TR62',points:['akkuyu'],status:'Under construction since April 2018: 4 × 1,114 MW VVER-1200 reactors built by Rosatom. Unit 1 is being commissioned, with start-up targeted for late 2026 (news reports, Nov 2026). No unit is in commercial operation yet.'},
   sinop:{label:'Sinop',province:'Sinop',nuts2:'TR82',points:['sinop'],status:'Planned. Earlier Japanese–French ATMEA-1 deal fell through; no construction yet. Location from GeoNuclearData is only a placeholder.'},
   thrace:{label:'Thrace',province:'Kırklareli',nuts2:'TR21',points:['igneada','kiyikoy'],status:'Candidate sites İğneada and Kıyıköy (Kırklareli). Site not final and no contract signed.'}
 };
 const CROPS={wheat_bread:'Bread wheat',wheat_durum:'Durum wheat',barley:'Barley',maize:'Maize',sunflower_oil:'Sunflower (oil)',sugar_beet:'Sugar beet',barley_malting:'Malting barley'};
 const METRICS={yield_t_ha:['Yield','t/ha'],production_t:['Production','t'],harvested_da:['Harvested area','decares']};
+const REG=n=>{const x=(D.labor.names[n]||'').replace(/ subregion$/i,'');return x?`${n} ${x}`:n};
 const LAB={lfp:'Labor force participation (%)',unemp_rate:'Unemployment rate (%)',sh_agri:'Agriculture share of employment (%)',informal_rate:'Informality (%)',informal_rate_agri:'Informality in agriculture (%)',wage_median:'Median monthly wage (nominal TL)'};
 
 const st={site:null,layers:{agri:false,labor:false,nuclear:true},page:'info',labYear:null,pYear:2024,crop:'wheat_bread',metric:'yield_t_ha',year:2024,lab:'sh_agri',sex:'total',tab:'info'};
@@ -181,258 +191,322 @@ function init(){
   lay.prov=L.geoJSON(D.provinces.provinces,{style:()=>({color:css('--edge'),weight:.7,fillColor:css('--land'),fillOpacity:1}),
     onEachFeature:(f,l)=>l.bindTooltip(esc(f.properties.name),{sticky:true})}).addTo(map);
   const mapRO=new ResizeObserver(()=>map.invalidateSize());mapRO.observe($('map'));
-  lay.pagri=L.layerGroup().addTo(map);lay.nuts=L.layerGroup().addTo(map);lay.dist=L.layerGroup().addTo(map);lay.nuc=L.layerGroup().addTo(map);
+  lay.pagri=L.layerGroup().addTo(map);lay.nuts=L.layerGroup().addTo(map);lay.dist=L.layerGroup().addTo(map);lay.focus=L.layerGroup().addTo(map);lay.nuc=L.layerGroup().addTo(map);
+  TR_BOUNDS=lay.prov.getBounds();map.fitBounds(TR_BOUNDS,{padding:[10,10]});
+  const Lg=L.Control.extend({options:{position:'bottomleft'},onAdd(){const d=L.DomUtil.create('div','legend-ctl');d.hidden=true;return d}});
+  legendEl=new Lg().addTo(map).getContainer();
   draw();
+}
+let TR_BOUNDS,legendEl;
+// Map legend: title, light-to-dark ramp and its end values (shared by all choropleths)
+function legend(title,lo,hi,unit,name,note=''){
+  if(!legendEl)return;if(title==null){legendEl.hidden=true;return}
+  legendEl.hidden=false;legendEl.innerHTML=`<b>${esc(title)}</b><div class="grad" style="background:linear-gradient(90deg,${[0,.25,.5,.75,1].map(t=>ramp(t,name)).join(',')})"></div><div class="ends"><span>${fmt(lo)}</span><span>${fmt(hi)} ${esc(unit)}</span></div>${note?`<div style="color:var(--mute);margin-top:2px">${esc(note)}</div>`:''}`;
+}
+// Colour scale fixed across years: 2nd to 98th percentile of all values, so a colour means the same thing every year
+function span(vals){const v=vals.filter(x=>x!=null&&!isNaN(x)).sort((a,b)=>a-b);if(!v.length)return[0,1];const q=p=>v[Math.min(v.length-1,Math.max(0,Math.round(p*(v.length-1))))];return[q(.02),q(.98)]}
+function drawFocus(){ // outline the picked site's province
+  lay.focus.clearLayers();if(!st.site)return;
+  L.geoJSON({type:'FeatureCollection',features:D.provinces.provinces.features.filter(f=>f.properties.name===SITES[st.site].province)},{style:{color:css('--ink'),weight:2.5,fill:false},interactive:false}).addTo(lay.focus);
 }
 
 function setSite(k){st.site=k;document.querySelectorAll('#sites .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));
-  if(!k)map.flyTo([39,35],6,{duration:.6});
+  if(!k)map.flyToBounds(TR_BOUNDS,{padding:[10,10],duration:.6});
   else{const f=D.districts.features.filter(f=>f.properties.province===SITES[k].province);map.flyToBounds(L.geoJSON({type:'FeatureCollection',features:f}).getBounds(),{padding:[30,30],duration:.6})}
   draw();}
 
 // ---------- map layers ----------
-function draw(){drawProvAgri();drawNuts();drawDistricts();drawNuclear();renderInfo();renderSim()}
+function draw(){legend(null);drawProvAgri();drawNuts();drawDistricts();drawFocus();drawNuclear();renderInfo();renderSim();saveHash()}
 
 function labVal(n,y,v,sex){const r=D.labRows.find(r=>r.nuts2===n&&r.year===y&&r.sex===sex);return r?r[v]:null}
+function labYears(){return [...new Set(D.labRows.map(r=>r.year))].sort()}
+function labY(){return st.labYear||labYears().at(-1)}
+function labSpan(y){ // fixed across years, except nominal wages (inflation): scale within the year
+  const rows=D.labRows.filter(r=>r.sex===st.sex&&(st.lab!=='wage_median'||r.year===y));return span(rows.map(r=>r[st.lab]))}
 function drawNuts(){
   lay.nuts.clearLayers();if(!st.layers.labor)return;
-  const blue=css('--lab');const yrs=[...new Set(D.labRows.map(r=>r.year))];const y=st.site||!st.labYear?Math.max(...yrs):st.labYear;
-  const vals=D.provinces.nuts2.features.map(f=>labVal(f.properties.nuts2,y,st.lab,st.sex)).filter(v=>v!=null);
-  const lo=Math.min(...vals),hi=Math.max(...vals);
+  const blue=css('--lab'),y=labY(),[lo,hi]=labSpan(y);
   const focus=st.site&&SITES[st.site].nuts2;
   L.geoJSON(D.provinces.nuts2,{style:f=>{const v=labVal(f.properties.nuts2,y,st.lab,st.sex),me=f.properties.nuts2===focus;
-      return {color:me?blue:'#fff',weight:me?3.5:.8,fillColor:ramp(v==null?0:(v-lo)/(hi-lo||1),'lab'),fillOpacity:.85}},
-    onEachFeature:(f,l)=>l.bindTooltip(`<b>${esc(f.properties.nuts2)}</b> ${esc(f.properties.name)}<br>${esc(LAB[st.lab])}, ${y}: ${fmt(labVal(f.properties.nuts2,y,st.lab,st.sex))}`,{sticky:true})}).addTo(lay.nuts);
+      return {color:me?css('--nuc'):'#fff',weight:me?3.5:.8,fillColor:v==null?css('--land'):ramp((v-lo)/(hi-lo||1),'lab'),fillOpacity:.85}},
+    onEachFeature:(f,l)=>l.bindTooltip(`<b>${esc(REG(f.properties.nuts2))}</b><br>${esc(LAB[st.lab])}, ${y}: ${fmt(labVal(f.properties.nuts2,y,st.lab,st.sex))}`,{sticky:true})}).addTo(lay.nuts);
+  legend(`${LAB[st.lab].replace(/ \(.*\)$/,'')}, ${y}${st.sex!=='total'?' ('+st.sex+')':''}`,lo,hi,(LAB[st.lab].match(/\((.*)\)/)||[,''])[1],'lab',st.lab==='wage_median'?'Scale for this year only (nominal TL)':'Same scale for every year');
 }
 
 function drawProvAgri(){
   lay.pagri.clearLayers();if(st.site||!st.layers.agri||st.layers.labor)return;
-  const y=st.pYear,by=Object.fromEntries(D.provRows.filter(r=>r.crop===st.crop&&r.year===y).map(r=>[r.province,r[st.metric]]));
-  const vals=Object.values(by).filter(v=>v!=null),lo=Math.min(...vals),hi=Math.max(...vals);
+  const y=st.pYear,all=D.provRows.filter(r=>r.crop===st.crop),by=Object.fromEntries(all.filter(r=>r.year===y).map(r=>[r.province,r[st.metric]]));
+  const [lo,hi]=span(all.map(r=>r[st.metric]));
   L.geoJSON(D.provinces.provinces,{style:f=>{const v=by[f.properties.name];return{color:'#fff',weight:.7,fillColor:v==null?css('--land'):ramp((v-lo)/(hi-lo||1),'agri'),fillOpacity:.9}},
-    onEachFeature:(f,l)=>l.bindTooltip(`<b>${esc(f.properties.name)}</b><br>${esc(CROPS[st.crop])} ${esc(METRICS[st.metric][0].toLowerCase())}, ${y}: ${fmt(by[f.properties.name])} ${METRICS[st.metric][1]}`,{sticky:true})}).addTo(lay.pagri);
+    onEachFeature:(f,l)=>l.bindTooltip(`<b>${esc(f.properties.name)}</b><br>${esc(CROPS[st.crop])} ${esc(METRICS[st.metric][0].toLowerCase())}, ${y}: ${by[f.properties.name]==null?'no data':fmt(by[f.properties.name])+' '+METRICS[st.metric][1]}`,{sticky:true})}).addTo(lay.pagri);
+  legend(`${CROPS[st.crop]} ${METRICS[st.metric][0].toLowerCase()}, ${y}`,lo,hi,METRICS[st.metric][1],'agri','Same scale for every year · grey = no data');
 }
 function agriFor(prov){return D.agriRows.filter(r=>r.province===prov&&r.crop===st.crop&&r.year===st.year)}
 function drawDistricts(){
   lay.dist.clearLayers();if(!st.site||!st.layers.agri)return;
-  const prov=SITES[st.site].province,green=css('--agri');
+  const prov=SITES[st.site].province;
   const rows=agriFor(prov),by=Object.fromEntries(rows.map(r=>[r.key,r[st.metric]]));
-  const vals=Object.values(by).filter(v=>v!=null),lo=Math.min(...vals),hi=Math.max(...vals);
+  const [lo,hi]=span(D.agriRows.filter(r=>r.province===prov&&r.crop===st.crop).map(r=>r[st.metric]));
   L.geoJSON({type:'FeatureCollection',features:D.districts.features.filter(f=>f.properties.province===prov)},{
     style:f=>{const v=by[f.properties.key];return{color:'#fff',weight:1,fillColor:v==null?css('--land'):ramp((v-lo)/(hi-lo||1),'agri'),fillOpacity:.9}},
     onEachFeature:(f,l)=>{const v=by[f.properties.key];l.bindTooltip(`<b>${esc(f.properties.district)}</b><br>${esc(CROPS[st.crop])}, ${st.year}: ${v==null?'no data':fmt(v)+' '+METRICS[st.metric][1]}`,{sticky:true})}
   }).addTo(lay.dist);
+  legend(`${CROPS[st.crop]} ${METRICS[st.metric][0].toLowerCase()}, ${st.year}`,lo,hi,METRICS[st.metric][1],'agri',`Districts of ${prov} · same scale every year`);
 }
 
+const LABEL_DIR={igneada:'top',kiyikoy:'bottom'}; // the two Thrace candidates sit 25 km apart: keep their labels apart
 function drawNuclear(){
   lay.nuc.clearLayers();if(!st.layers.nuclear)return;const red=css('--nuc');
   Object.entries(SITES).forEach(([k,s])=>s.points.forEach(id=>{const p=D.sitePts[id];if(!p)return;
     if(st.site===k||(!st.site&&st.page==='nuclear'))[50,30,10].forEach(km=>L.circle([p.lat,p.lon],{radius:km*1000,color:red,weight:1.2,fill:km===10,fillOpacity:.06,dashArray:km===10?null:'4 4',interactive:false}).addTo(lay.nuc));
     const m=L.circleMarker([p.lat,p.lon],{radius:st.site===k?9:8,color:'#fff',weight:2,fillColor:red,fillOpacity:1}).addTo(lay.nuc);
-    m.bindTooltip(esc(p.name),{permanent:!st.site||st.site===k,direction:'right',offset:[8,0]});
+    const d=LABEL_DIR[id]||'right';
+    m.bindTooltip(esc(p.name.replace(' (candidate)','*')),{permanent:!st.site||st.site===k,direction:d,offset:d==='right'?[8,0]:d==='top'?[0,-8]:[0,8]});
     m.on('click',()=>setSite(k));
   }));
+  if(!st.site&&st.page==='nuclear'&&legendEl){legendEl.hidden=false;legendEl.innerHTML='<b>Distance rings</b><div style="color:var(--mute)">10 km (shaded): area we test for effects<br>30–50 km: comparison area<br>* candidate site, not final</div>'}
 }
 
 // ---------- side panel ----------
-function lineChart(series,{y0=null,marks=[]}={}){ // series: [{pts:[[x,y]],c,dash}]
+// Line chart. Hover a point for its exact value. unit: shown above the y axis.
+function lineChart(series,{y0=null,marks=[],unit='',d=1}={}){ // series: [{pts:[[x,y]],c,dash,name}]
   const all=series.flatMap(s=>s.pts).filter(p=>p[1]!=null);if(!all.length)return '<p class="mute">No data.</p>';
-  const W=380,H=170,P={l:40,r:10,t:10,b:22};
+  const W=380,H=190,P={l:40,r:12,t:18,b:22};
   const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs);
   let lo=y0??Math.min(...ys),hi=Math.max(...ys);if(hi===lo)hi=lo+1;
   const X=x=>P.l+(x-x0)/(x1-x0||1)*(W-P.l-P.r),Y=y=>H-P.b-(y-lo)/(hi-lo)*(H-P.t-P.b);
   const ticks=[lo,(lo+hi)/2,hi];
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-   ${ticks.map(t=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${P.l-4}" y="${Y(t)+4}" text-anchor="end">${fmt(t,t<10?1:0)}</text>`).join('')}
-   ${marks.filter(m=>m.x>=x0&&m.x<=x1).map(m=>`<line x1="${X(m.x)}" x2="${X(m.x)}" y1="${P.t}" y2="${H-P.b}" stroke="var(--mute)" stroke-dasharray="3 3"/><text x="${X(m.x)+3}" y="${P.t+10}">${esc(m.t)}</text>`).join('')}
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:190px">
+   ${unit?`<text x="2" y="10">${esc(unit)}</text>`:''}
+   ${ticks.map(t=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${P.l-4}" y="${Y(t)+4}" text-anchor="end">${fmt(t,Math.abs(hi-lo)<10?1:0)}</text>`).join('')}
+   ${marks.filter(m=>m.x>=x0&&m.x<=x1).sort((a,b)=>a.x-b.x).map((m,i)=>{const x=X(m.x),end=x>W-70;return `<line x1="${x}" x2="${x}" y1="${P.t}" y2="${H-P.b}" stroke="var(--mute)" stroke-dasharray="3 3"/><text x="${end?x-3:x+3}" y="${P.t+8+(i%3)*11}" ${end?'text-anchor="end"':''}>${esc(m.t)}</text>`}).join('')}
    <text x="${P.l}" y="${H-4}">${x0}</text><text x="${W-P.r}" y="${H-4}" text-anchor="end">${x1}</text>
    ${series.map(s=>`<polyline fill="none" stroke="${s.c}" stroke-width="2" ${s.dash?'stroke-dasharray="5 4"':''} points="${s.pts.filter(p=>p[1]!=null).map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`).join('')}
+   ${series.map(s=>s.pts.filter(p=>p[1]!=null).map(p=>`<circle class="hit" cx="${X(p[0])}" cy="${Y(p[1])}" r="4"><title>${esc(s.name||'')} ${p[0]}: ${fmt(p[1],d)} ${esc(unit)}</title></circle>`).join('')).join('')}
   </svg>`;
 }
-
+const keyOf=series=>`<div class="legend">${series.map(s=>`<span><i style="background:${s.c};${s.dash?'opacity:.7':''}"></i>${esc(s.name)}</span>`).join('')}</div>`;
+const unitOf=k=>(LAB[k].match(/\((.*)\)/)||[,''])[1];
+function natSeries(){return labYears().map(yy=>{const rr=D.labRows.filter(r=>r.year===yy&&r.sex===st.sex&&r[st.lab]!=null);const w=rr.reduce((a,r)=>a+r.pop15,0);return[yy,w?rr.reduce((a,r)=>a+r[st.lab]*r.pop15,0)/w:null]})}
+function labControls(p,withYear=true){const yrs=labYears(),y=labY();
+  return `<div class="row"><select id="${p}-lvar" aria-label="Indicator">${Object.entries(LAB).map(([k,n])=>`<option value="${k}" ${k===st.lab?'selected':''}>${esc(n)}</option>`).join('')}</select>
+  <select id="${p}-lsex" aria-label="Sex">${['total','male','female'].map(x=>`<option ${x===st.sex?'selected':''}>${x}</option>`).join('')}</select></div>
+  ${withYear?`<div class="row"><input type="range" id="${p}-lyear" min="${yrs[0]}" max="${yrs.at(-1)}" value="${y}" aria-label="Year"><b>${y}</b></div>`:''}`}
+function labNotes(){return `${st.lab==='wage_median'?'<div class="note">Wages are <b>nominal</b> Turkish lira: most of the rise over time is inflation. Compare regions within a year, not across years.</div>':''}
+  <p class="mute">Source: TÜİK Household Labour Force Survey (HLFS). Dotted lines mark survey redesigns in 2014 and 2021, so jumps there are not real changes. 2020 is the COVID year.</p>`}
 function labRank(y,regs){
   const rank=D.provinces.nuts2.features.map(f=>[f.properties.nuts2,labVal(f.properties.nuts2,y,st.lab,st.sex)]).filter(r=>r[1]!=null).sort((a,b)=>b[1]-a[1]);
-  const mx=Math.max(...rank.map(r=>r[1]),1),mn=Math.min(...rank.map(r=>r[1]));
-  return `<h4 style="margin:14px 0 4px">All 26 regions, ${y} (colours as on the map)</h4><div class="bars">${rank.map(([n,v])=>`<div class="bar"><span style="${regs.includes(n)?'font-weight:600':''}">${n}</span><i style="width:${100*v/mx}%;background:${ramp((v-mn)/(mx-mn||1),'lab')};${regs.includes(n)?'outline:2px solid var(--nuc);outline-offset:1px':''}"></i><span>${fmt(v)}</span></div>`).join('')}</div>`;
+  const mx=Math.max(...rank.map(r=>r[1]),1),[lo,hi]=labSpan(y);
+  return `<h4 style="margin:14px 0 4px">All 26 regions, ${y}</h4><div class="bars">${rank.map(([n,v],i)=>`<div class="bar" style="grid-template-columns:11em 1fr 3.5em"><span title="${esc(REG(n))}" style="${regs.includes(n)?'font-weight:600':''}">${i+1}. ${esc(REG(n))}</span><i style="width:${100*v/mx}%;background:${ramp((v-lo)/(hi-lo||1),'lab')};${regs.includes(n)?'outline:2px solid var(--nuc);outline-offset:1px':''}"></i><span>${fmt(v)}</span></div>`).join('')}</div>
+  <p class="mute">Bar colours match the map. Site regions are bold with a plum outline.</p>`;
 }
 function natLabor(){
-  const yrs=[...new Set(D.labRows.map(r=>r.year))].sort();if(!st.labYear)st.labYear=yrs.at(-1);const y=st.labYear;
-  const nat=yrs.map(yy=>{const rr=D.labRows.filter(r=>r.year===yy&&r.sex===st.sex&&r[st.lab]!=null);const w=rr.reduce((a,r)=>a+r.pop15,0);return[yy,w?rr.reduce((a,r)=>a+r[st.lab]*r.pop15,0)/w:null]});
-  const cols=['#1b2a47','#6e87a8','#b0743c'],regs=[...new Set(Object.values(SITES).map(x=>x.nuts2))];
-  const rank=D.provinces.nuts2.features.map(f=>[f.properties.nuts2,labVal(f.properties.nuts2,y,st.lab,st.sex)]).filter(r=>r[1]!=null).sort((a,b)=>b[1]-a[1]);
-  const mx=Math.max(...rank.map(r=>r[1]),1),mn=Math.min(...rank.map(r=>r[1])),tv=nat.find(p=>p[0]===y)?.[1];
+  const y=labY(),nat=natSeries(),regs=[...new Set(Object.values(SITES).map(x=>x.nuts2))],tv=nat.find(p=>p[0]===y)?.[1];
+  const cols=[css('--lab'),css('--copper'),css('--agri-mid')];
+  const ser=[{pts:nat,c:css('--mute'),dash:1,name:'Turkey'},...regs.map((n,i)=>({pts:labYears().map(yy=>[yy,labVal(n,yy,st.lab,st.sex)]),c:cols[i],name:REG(n)}))];
   return `<h3 style="color:var(--lab)">Labor · all of Turkey</h3>
-  <div class="row"><select id="n-lvar" aria-label="Indicator">${Object.entries(LAB).map(([k,n])=>`<option value="${k}" ${k===st.lab?'selected':''}>${esc(n)}</option>`).join('')}</select>
-  <select id="n-lsex" aria-label="Sex">${['total','male','female'].map(x=>`<option ${x===st.sex?'selected':''}>${x}</option>`).join('')}</select></div>
-  <div class="row"><input type="range" id="n-lyear" min="${yrs[0]}" max="${yrs.at(-1)}" value="${y}" aria-label="Year"><b>${y}</b></div>
-  <p style="margin:6px 0"><b style="font-size:28px">${fmt(tv)}</b> <span class="mute">Turkey, ${y} (weighted by 15+ population)</span></p>
-  ${lineChart([{pts:nat,c:css('--mute'),dash:1},...regs.map((n,i)=>({pts:yrs.map(yy=>[yy,labVal(n,yy,st.lab,st.sex)]),c:cols[i]}))],{marks:[{x:2014,t:'2014 break'},{x:2021,t:'2021'}]})}
-  <div class="legend"><span><i style="background:var(--mute)"></i>Turkey</span>${regs.map((n,i)=>`<span><i style="background:${cols[i]}"></i>${n} ${esc(D.labor.names[n]||'')}</span>`).join('')}</div>
-  <h4 style="margin:14px 0 4px">All 26 regions, ${y}</h4>
-  <div class="bars">${rank.map(([n,v])=>`<div class="bar"><span style="${regs.includes(n)?'font-weight:600':''}">${n}</span><i style="width:${100*v/mx}%;background:${ramp((v-mn)/(mx-mn||1),'lab')};${regs.includes(n)?'outline:2px solid var(--nuc);outline-offset:1px':''}"></i><span>${fmt(v)}</span></div>`).join('')}</div>
-  <p class="mute">HLFS. Bar colours match the map. Bold rows with a plum outline are the site regions. Survey redesigns in 2014 and 2021.</p>`;
+  ${labControls('n')}
+  <p style="margin:6px 0"><b style="font-size:28px">${fmt(tv)}</b> <span class="mute">${esc(unitOf(st.lab))} · Turkey, ${y} (average of the 26 regions weighted by people aged 15+)</span></p>
+  ${lineChart(ser,{marks:[{x:2014,t:'2014 survey'},{x:2021,t:'2021 survey'}],unit:unitOf(st.lab)})}
+  ${keyOf(ser)}
+  ${labRank(y,regs)}${labNotes()}`;
 }
 function natAgri(){
   const crops=[...new Set(D.provRows.map(r=>r.crop))];if(!crops.includes(st.crop))st.crop=crops[0];
   const rr=D.provRows.filter(r=>r.crop===st.crop),yrs=[...new Set(rr.map(r=>r.year))].sort();if(!yrs.includes(st.pYear))st.pYear=yrs.at(-1);const y=st.pYear;
   const agg=(rows)=>{const h=rows.reduce((a,r)=>a+(r.harvested_da||0),0),p=rows.reduce((a,r)=>a+(r.production_t||0),0);return st.metric==='yield_t_ha'?(h?p/(h/10):null):st.metric==='production_t'?p:h};
-  const provs=[...new Set(Object.values(SITES).map(x=>x.province))],cols=['#3f562c','#988e42','#b0743c'];
-  const rank=rr.filter(r=>r.year===y&&r[st.metric]!=null).sort((a,b)=>b[st.metric]-a[st.metric]),mx=Math.max(...rank.map(r=>r[st.metric]),1),mn=Math.min(...rank.map(r=>r[st.metric]));
+  const provs=[...new Set(Object.values(SITES).map(x=>x.province))],cols=[css('--agri'),css('--copper'),css('--lab-mid')];
+  const rank=rr.filter(r=>r.year===y&&r[st.metric]!=null).sort((a,b)=>b[st.metric]-a[st.metric]),mx=Math.max(...rank.map(r=>r[st.metric]),1),[lo,hi]=span(rr.map(r=>r[st.metric]));
   const show=rank.slice(0,10).concat(rank.filter((r,i)=>i>=10&&provs.includes(r.province)));
   const tv=agg(rr.filter(r=>r.year===y)),u=METRICS[st.metric][1];
+  const ser=[{pts:yrs.map(yy=>[yy,agg(rr.filter(r=>r.year===yy))]),c:css('--mute'),dash:1,name:'Turkey'},...provs.map((pv,i)=>({pts:yrs.map(yy=>[yy,agg(rr.filter(r=>r.year===yy&&r.province===pv))]),c:cols[i],name:pv}))];
   return `<h3 style="color:var(--agri)">Agriculture · all of Turkey</h3>
   <div class="row"><select id="n-crop" aria-label="Crop">${crops.map(c=>`<option value="${c}" ${c===st.crop?'selected':''}>${esc(CROPS[c]||c)}</option>`).join('')}</select>
   <select id="n-met" aria-label="Measure">${Object.entries(METRICS).map(([k,[n]])=>`<option value="${k}" ${k===st.metric?'selected':''}>${n}</option>`).join('')}</select></div>
   <div class="row"><input type="range" id="n-pyear" min="${yrs[0]}" max="${yrs.at(-1)}" value="${y}" aria-label="Year"><b>${y}</b></div>
   <p style="margin:6px 0"><b style="font-size:28px">${fmt(tv)}</b> <span class="mute">${u}, Turkey ${y}</span></p>
-  ${lineChart([{pts:yrs.map(yy=>[yy,agg(rr.filter(r=>r.year===yy))]),c:css('--mute'),dash:1},...provs.map((pv,i)=>({pts:yrs.map(yy=>[yy,agg(rr.filter(r=>r.year===yy&&r.province===pv))]),c:cols[i]}))],{})}
-  <div class="legend"><span><i style="background:var(--mute)"></i>Turkey</span>${provs.map((pv,i)=>`<span><i style="background:${cols[i]}"></i>${esc(pv)}</span>`).join('')}</div>
-  <h4 style="margin:14px 0 4px">Top provinces, ${y}${provs.length?' (plus site provinces)':''}</h4>
-  <div class="bars">${show.map(r=>`<div class="bar"><span style="${provs.includes(r.province)?'font-weight:600':''}">${esc(r.province)}</span><i style="width:${100*r[st.metric]/mx}%;background:${ramp((r[st.metric]-mn)/(mx-mn||1),'agri')};${provs.includes(r.province)?'outline:2px solid var(--nuc);outline-offset:1px':''}"></i><span>${fmt(r[st.metric])}</span></div>`).join('')}</div>
-  <p class="mute">TÜİK field crops by province. Bar colours match the map. Bold rows with a plum outline are the site provinces.</p>`;
+  ${lineChart(ser,{unit:u})}
+  ${keyOf(ser)}
+  <h4 style="margin:14px 0 4px">Top 10 provinces, ${y}, plus the site provinces</h4>
+  <div class="bars">${show.map(r=>`<div class="bar"><span style="${provs.includes(r.province)?'font-weight:600':''}">${rank.indexOf(r)+1}. ${esc(r.province)}</span><i style="width:${100*r[st.metric]/mx}%;background:${ramp((r[st.metric]-lo)/(hi-lo||1),'agri')};${provs.includes(r.province)?'outline:2px solid var(--nuc);outline-offset:1px':''}"></i><span>${fmt(r[st.metric])}</span></div>`).join('')}</div>
+  <p class="mute">Source: TÜİK field crops by district, summed to provinces. 1 decare = 0.1 ha. Bar colours match the map; site provinces are bold with a plum outline.</p>`;
+}
+const GREEN=['ostrovets','kudankulam','barakah']; // new sites with no earlier reactors: the main sample, like the Turkish sites
+function compWhy(c){const m=c.matches==='any'?'all three sites':String(c.matches).split(';').join(' and ');
+  const note=String(c.delay_note||'').replace(/;?\s*check( dates)?$/,'').replace(/\(Deniz\)/,'').trim();
+  return `${GREEN.includes(c.site_id)?'New site, no earlier reactors (main sample)':'Next to older reactors (second sample)'}. Compared with ${m}.${note?' '+note.charAt(0).toUpperCase()+note.slice(1)+'.':''}`}
+function timeline(comps,why=false){
+  const A=1980,B=2027,pc=y=>((y-A)/(B-A)*100),yr=d=>d?new Date(d).getUTCFullYear()+new Date(d).getUTCMonth()/12:null;
+  return `<div class="tl">${comps.map(c=>{const a=yr(c.construction_start),b=yr(c.commercial_operation),g=c.grid_connection_year;
+    return `<div><div class="row" style="margin:0;justify-content:space-between"><b>${esc(c.name)}</b><span class="mute">${esc(c.country)} · ${fmt(c.construction_to_commercial_years)} yrs to build</span></div>
+    <div class="track"><span class="seg" style="left:${pc(a)}%;width:${pc(b)-pc(a)}%;background:var(--nuc);opacity:.35"></span>${g?`<span class="dot" style="left:${pc(g+.5)}%" title="grid connection ${g}"></span>`:''}<span class="seg" style="left:${pc(b)}%;width:1.2%;background:var(--nuc)"></span></div>
+    ${why?`<div class="mute" style="font-size:13px;margin-top:3px">${esc(compWhy(c))}</div>`:''}</div>`}).join('')}
+  <div style="position:relative;height:16px;font-size:13px;color:var(--mute)">${[1980,1990,2000,2010,2020].map(y=>`<span style="position:absolute;left:${pc(y)}%;transform:translateX(${y===1980?0:-50}%)">${y}</span>`).join('')}</div></div>
+  <div class="legend" style="margin-top:6px"><span><i style="background:var(--nuc);opacity:.35;height:8px"></i>construction</span><span><i style="background:var(--ink);width:4px;height:12px"></i>grid connection</span><span><i style="background:var(--nuc);height:8px"></i>commercial operation</span></div>`;
+}
+function natNuclear(){
+  const comps=D.nuclear.sites.filter(c=>c.role==='comparator');
+  return `<h3 style="color:var(--nuc)">Comparison plants abroad</h3>
+  <p>Turkey's plants have no "after" yet, so we learn from six plants that are already built. Each one was chosen because it is finished and operating with at least a year of data after opening, and because the same global data (satellite land cover) exists for all of them.</p>
+  ${timeline(comps,true)}
+  <div class="note">The Turkish sites are all new sites, so the three plants built where there were no reactors before are the main sample. Long building periods are treated as data: years of construction mean years of local spending and disruption.</div>
+  <p class="mute">Map: the 10 km ring around each Turkish site is the area we would test; 30–50 km is the comparison area. Pick a site for its reactors and matched plants. Source: GeoNuclearData (to March 2024), checked against IAEA PRIS.</p>`;
 }
 function homeInfo(){
   if(st.page==='labor'||st.page==='agri')return `<h2>Turkey</h2><p class="mute">Turkey-wide figures, with the three site regions highlighted. Pick a site above to zoom in.</p>${st.page==='labor'?natLabor():natAgri()}`;
-  return `<h2>Three planned sites</h2>
-  <p class="mute">Pick a site to zoom in. Layers switch what the map and this panel show.</p>
+  if(st.page==='nuclear')return `<h2>Nuclear</h2>${natNuclear()}`;
+  return `<h2>Three planned nuclear sites</h2>
+  <div class="hero"><p><b>The question.</b> What could Turkey's nuclear plants do to farming and jobs nearby? Turkey's plants are not running yet, so we look at six plants abroad that are, and check Turkey's rules and promises against them.</p>
+  <p><b>So far.</b> Around plants abroad, farmland and built-up land within 10 km changed about as much as land 30–50 km away. At Akkuyu, crop yields and regional jobs show nothing unusual since construction began in 2018. The data can rule out large effects, not small ones. <a data-page="evidence">See the evidence</a></p></div>
   ${Object.entries(SITES).map(([k,s])=>`<div class="card" data-go="${k}"><b>${s.label}</b><span class="tag">${esc(s.province)} · ${s.nuts2}</span><div class="mute" style="margin-top:4px">${esc(s.status)}</div></div>`).join('')}
-  ${st.page!=='nuclear'?'':st.layers.labor?`<h3>Map colour</h3><p class="mute">NUTS-2 regions by ${esc(LAB[st.lab].toLowerCase())}, latest year (HLFS). Change the indicator inside a site.</p>`
-   :st.layers.agri?`<h3>Map colour</h3><p class="mute">Provinces by ${esc(CROPS[st.crop].toLowerCase())} ${esc(METRICS[st.metric][0].toLowerCase())}, 2024 (TÜİK). Darker is higher.</p>`
-   :st.layers.nuclear?`<h3>Map</h3><p class="mute">Sites with 10, 30 and 50 km rings.</p>`:''}
-  <h3>Data in this draft</h3>
-  <div class="kv"><b>Agriculture</b><span>TÜİK field crops by district, 2004–2025 (capstone table)</span><b>Labor</b><span>HLFS by NUTS-2 × year × sex, 2004–2022</span><b>Nuclear</b><span>GeoNuclearData reactors (to Mar 2024) + our sites table</span><b>Land cover</b><span>ESA CCI by ring around each site, 2000–2022</span></div>`;
+  <h3>How to use this</h3>
+  <p class="mute" style="margin-top:0">Pick a site to zoom in. The page buttons change the map and this panel: <b>Agriculture</b> (crops by district), <b>Labor</b> (jobs by region), <b>Nuclear</b> (reactors and the plants abroad), <b>Evidence</b> (what the tests found). Simulation and Policy are still being built.</p>
+  <h3>Data</h3>
+  <div class="kv"><b>Agriculture</b><span>TÜİK field crops by district, 2004–2025</span><b>Labor</b><span>TÜİK HLFS by NUTS-2 region × year × sex, 2004–2022</span><b>Nuclear</b><span>GeoNuclearData reactors (to Mar 2024) + our sites table</span><b>Land cover</b><span>ESA CCI satellite land cover, rings around each plant, 2000–2022</span></div>`;
 }
 
 const LC=[['cropland','Cropland','#e8b364'],['mosaic','Crop–natural mosaic','#d3af7c'],['forest','Forest','#3f562c'],['shrub_grass','Shrub and grass','#aeb877'],['wetland','Wetland','#6e87a8'],['built','Built-up','#7d471a'],['bare','Bare','#cfc6b4']];
 const RINGS=['0-10km','10-30km','30-50km'];
 function lcGet(id,ring,y){return D.lcRows.find(r=>r.site_id===id&&r.ring===ring&&r.year===y)}
-function lcBar(r){return `<div style="display:flex;height:14px;margin-top:3px;border-radius:3px;overflow:hidden">${LC.map(([k,,c])=>r&&r[k]>0?`<span title="${k}" style="width:${r[k]}%;background:${c}"></span>`:'').join('')}</div>`}
+function lcBar(r,y){return `<div style="display:grid;grid-template-columns:3em 1fr;gap:6px;align-items:center;margin-top:3px"><span class="mute" style="font-size:12px">${y}</span><div style="display:flex;height:14px;border-radius:3px;overflow:hidden">${LC.map(([k,n,c])=>r&&r[k]>0?`<span title="${n}: ${fmt(r[k])}%" style="width:${r[k]}%;background:${c}"></span>`:'').join('')}</div></div>`}
 function lcInfo(ids){
   const has=ids.filter(id=>D.lcRows.some(r=>r.site_id===id));if(!has.length)return '<div class="ph">Land cover for this site is not in the data yet.</div>';
-  const yrs=[...new Set(D.lcRows.map(r=>r.year))].sort(),y0=yrs[0],y1=yrs.at(-1);
-  return `<div id="lc-sec"><h3 style="color:var(--agri)">Land cover around the site</h3><p class="mute" style="margin-top:0">ESA CCI, 300 m, share of land in each ring (sea excluded). Top bar ${y0}, bottom bar ${y1}.</p>`+
+  const yrs=[...new Set(D.lcRows.map(r=>r.year))].sort(),y0=yrs[0],y1=yrs.at(-1),cc=[css('--agri'),css('--copper'),css('--lab-mid')];
+  return `<div id="lc-sec"><h3 style="color:var(--agri)">Land cover around the site</h3><p class="mute" style="margin-top:0">Satellite land cover (ESA CCI, 300 m pixels): share of land in each ring, sea excluded. Hover a colour for its share.</p>`+
   has.map(id=>`${ids.length>1?`<h4 style="margin:12px 0 2px">${esc(D.sitePts[id].name)}</h4>`:''}`+RINGS.map(rg=>{const a=lcGet(id,rg,y0),b=lcGet(id,rg,y1);
-    return `<div style="margin:8px 0"><div class="row" style="margin:0;justify-content:space-between"><b style="font-size:14px">${rg.replace('km',' km')}</b><span class="mute">cropland ${fmt(a?.cropland)}% → ${fmt(b?.cropland)}%</span></div>${lcBar(a)}${lcBar(b)}</div>`}).join('')+
-    lineChart(RINGS.map((rg,i)=>({pts:yrs.map(y=>[y,lcGet(id,rg,y)?.cropland]),c:['#3f562c','#988e42','#e8b364'][i]})),{marks:id==='akkuyu'?[{x:2018,t:'construction'}]:[]})+
-    `<div class="legend"><span><i style="background:#3f562c"></i>0–10 km</span><span><i style="background:#988e42"></i>10–30 km</span><span><i style="background:#e8b364"></i>30–50 km</span><span>cropland share (%)</span></div>`).join('')+
+    return `<div style="margin:8px 0"><div class="row" style="margin:0;justify-content:space-between"><b style="font-size:14px">${rg.replace('-','–').replace('km',' km')}</b><span class="mute">cropland ${fmt(a?.cropland)}% → ${fmt(b?.cropland)}%</span></div>${lcBar(a,y0)}${lcBar(b,y1)}</div>`}).join('')+
+    (()=>{const ser=RINGS.map((rg,i)=>({pts:yrs.map(y=>[y,lcGet(id,rg,y)?.cropland]),c:cc[i],name:rg.replace('-','–').replace('km',' km')}));
+      return `<h4 style="margin:12px 0 2px">Cropland share by ring</h4>`+lineChart(ser,{marks:id==='akkuyu'?[{x:2018,t:'2018 build'}]:[],unit:'%'})+keyOf(ser)})()).join('')+
   `<div class="legend" style="margin-top:8px">${LC.map(([,n,c])=>`<span><i style="background:${c};height:8px"></i>${n}</span>`).join('')}</div>
-  <p class="mute">At 300 m, ESA CCI shows broad cropland trends, not a single plant's footprint. Years 2000–${y1}.</p></div>`;
+  <p class="mute">At 300 m the satellite sees broad farmland trends, not a single plant's fenced site. A 30 m Landsat check around Akkuyu is planned.</p></div>`;
 }
 function lookback(comps){ // cropland and built-up share within 10 km: 3 years before vs 3 years after grid connection
   const rows=comps.map(c=>{const g=c.grid_connection_year;if(!g)return null;const avg=(k,a,b)=>{const v=[];for(let y=a;y<=b;y++){const r=lcGet(c.site_id,'0-10km',y);if(r)v.push(r[k])}return v.length?v.reduce((x,y)=>x+y,0)/v.length:null};
-    return{c,cb:avg('cropland',g-3,g-1),ca:avg('cropland',g+1,g+3),bb:avg('built',g-3,g-1),ba:avg('built',g+1,g+3),post:Math.max(...D.lcRows.filter(r=>r.site_id===c.site_id).map(r=>r.year))-g}}).filter(r=>r&&r.cb!=null);
-  if(!rows.length)return '<div class="ph">Land cover around the comparison plants will appear here once their file is in.</div>';
-  return `<h4 style="margin:16px 0 6px">Look-back: land within 10 km, 3 years before vs after grid connection</h4>
-  <table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;border-bottom:1px solid var(--line)"><th>Plant</th><th>Cropland %</th><th>Built-up %</th></tr>
+    return{c,cb:avg('cropland',g-3,g-1),ca:avg('cropland',g+1,g+3),bb:avg('built',g-3,g-1),ba:avg('built',g+1,g+3)}}).filter(r=>r&&r.cb!=null);
+  if(!rows.length)return '';
+  return `<h4 style="margin:16px 0 6px">Raw look: land within 10 km, 3 years before vs after grid connection</h4>
+  <table class="pt et"><tr><th>Plant</th><th>Cropland %</th><th>Built-up %</th></tr>
   ${rows.map(r=>`<tr><td>${esc(r.c.name)}</td><td>${fmt(r.cb)} → ${r.ca==null?'–':fmt(r.ca)}</td><td>${fmt(r.bb,2)} → ${r.ba==null?'–':fmt(r.ba,2)}</td></tr>`).join('')}</table>
-  <p class="mute">Raw before/after averages, no control group yet. The difference-in-differences comes next.</p>`;
+  <p class="mute">Plain averages with no comparison area, so they mix in region-wide trends. The tested estimate, which compares with land 30–50 km away, is on the <a class="lnk" data-page="evidence">Evidence</a> page.</p>`;
 }
 function agriInfo(s){
   const prov=s.province,crops=[...new Set(D.agriRows.filter(r=>r.province===prov).map(r=>r.crop))];
   if(!crops.includes(st.crop))st.crop=crops[0];
   const yrs=[...new Set(D.agriRows.filter(r=>r.province===prov&&r.crop===st.crop).map(r=>r.year))].sort();
   if(!yrs.includes(st.year))st.year=yrs.at(-1);
-  const rows=agriFor(prov).filter(r=>r[st.metric]!=null).sort((a,b)=>b[st.metric]-a[st.metric]);const mx=Math.max(...rows.map(r=>r[st.metric]),1),mn=Math.min(...rows.map(r=>r[st.metric]));
+  const rows=agriFor(prov).filter(r=>r[st.metric]!=null).sort((a,b)=>b[st.metric]-a[st.metric]);const mx=Math.max(...rows.map(r=>r[st.metric]),1);
+  const [lo,hi]=span(D.agriRows.filter(r=>r.province===prov&&r.crop===st.crop).map(r=>r[st.metric]));
   const tot=yrs.map(y=>{const rr=D.agriRows.filter(r=>r.province===prov&&r.crop===st.crop&&r.year===y);const h=rr.reduce((a,r)=>a+(r.harvested_da||0),0),p=rr.reduce((a,r)=>a+(r.production_t||0),0);
     return[y,st.metric==='yield_t_ha'?(h?p/(h/10):null):st.metric==='production_t'?p:h]});
-  const un=D.agri.unmatched.filter(d=>rows.some(r=>r.district===d));
+  const un=D.agri.unmatched.filter(d=>rows.some(r=>r.district===d)),u=METRICS[st.metric][1];
+  const hostD=st.site==='akkuyu'?'Gülnar':null;
+  const ser=[{pts:tot,c:css('--agri'),name:prov+' total'}];
+  if(hostD)ser.push({pts:yrs.map(y=>[y,D.agriRows.find(r=>r.province===prov&&r.district===hostD&&r.crop===st.crop&&r.year===y)?.[st.metric]]),c:css('--copper'),name:hostD+' (plant district)'});
   return `<h3 style="color:var(--agri)">Agriculture · districts of ${esc(prov)}</h3>
   <div class="row"><select id="a-crop" aria-label="Crop">${crops.map(c=>`<option value="${c}" ${c===st.crop?'selected':''}>${esc(CROPS[c]||c)}</option>`).join('')}</select>
   <select id="a-met" aria-label="Measure">${Object.entries(METRICS).map(([k,[n]])=>`<option value="${k}" ${k===st.metric?'selected':''}>${n}</option>`).join('')}</select></div>
   <div class="row"><input type="range" id="a-year" min="${yrs[0]}" max="${yrs.at(-1)}" value="${st.year}" aria-label="Year"><b>${st.year}</b></div>
-  <div class="bars" style="--c:var(--agri)">${rows.map(r=>`<div class="bar"><span>${esc(r.district)}</span><i style="width:${r[st.metric]/mx*100}%;background:${ramp((r[st.metric]-mn)/(mx-mn||1),'agri')}"></i><span>${fmt(r[st.metric])}</span></div>`).join('')||'<p class="mute">No data this year.</p>'}</div>
-  <p class="mute">${METRICS[st.metric][0]} in ${METRICS[st.metric][1]}. Province total over time:</p>
-  ${lineChart([{pts:tot,c:css('--agri')}],{marks:SITES[st.site]===SITES.akkuyu?[{x:2018,t:'construction'}]:[]})}
-  ${un.length?`<p class="mute">Not on the map (districts created after GADM's boundaries): ${un.map(esc).join(', ')}.</p>`:''}
-  <p class="mute">Field crops only. Mersin's citrus, greenhouse vegetables and fruit are not in this table yet.</p>
+  <div class="bars" style="--c:var(--agri)">${rows.map(r=>`<div class="bar"><span title="${esc(r.district)}" style="${r.district===hostD?'font-weight:600':''}">${esc(r.district)}</span><i style="width:${r[st.metric]/mx*100}%;background:${ramp((r[st.metric]-lo)/(hi-lo||1),'agri')};${r.district===hostD?'outline:2px solid var(--nuc);outline-offset:1px':''}"></i><span>${fmt(r[st.metric])}</span></div>`).join('')||'<p class="mute">No data this year.</p>'}</div>
+  <p class="mute">${METRICS[st.metric][0]} in ${u}${hostD?'. The plant\'s own district is outlined':''}.</p>
+  <h4 style="margin:12px 0 2px">Over time</h4>
+  ${lineChart(ser,{marks:st.site==='akkuyu'?[{x:2018,t:'2018 build'}]:[],unit:u})}${keyOf(ser)}
+  ${hostD?`<div class="note"><b>Read Gülnar's numbers with care.</b> The 2011 jump in farmed area (barley ×8) looks like a reporting error, so the later fall is mostly a return to earlier levels. Wheat and barley get almost the same yield every year, a sign that yields are administrative estimates rather than measurements.</div>`:''}
+  ${un.length?`<p class="mute">Not on the map (districts created after the boundary file): ${un.map(esc).join(', ')}.</p>`:''}
+  <p class="mute">Source: TÜİK, field crops only. ${prov==='Mersin'?'Mersin\'s citrus, greenhouse vegetables and fruit are not in this table yet.':''}</p>
   ${lcInfo(s.points)}`;
 }
 
 function laborInfo(s){
-  const pick=(n,sex)=>[...new Set(D.labRows.map(r=>r.year))].sort().map(y=>[y,labVal(n,y,st.lab,sex)]);
-  const nat=[...new Set(D.labRows.map(r=>r.year))].sort().map(y=>{const rr=D.labRows.filter(r=>r.year===y&&r.sex===st.sex&&r[st.lab]!=null);const w=rr.reduce((a,r)=>a+r.pop15,0);return[y,w?rr.reduce((a,r)=>a+r[st.lab]*r.pop15,0)/w:null]});
-  const reg=pick(s.nuts2,st.sex),last=reg.filter(p=>p[1]!=null).at(-1);
-  return `<h3 style="color:var(--lab)">Labor · ${s.nuts2} ${esc(D.labor.names[s.nuts2])}</h3>
-  <div class="row"><select id="l-var" aria-label="Indicator">${Object.entries(LAB).map(([k,n])=>`<option value="${k}" ${k===st.lab?'selected':''}>${esc(n)}</option>`).join('')}</select>
-  <select id="l-sex" aria-label="Sex">${['total','male','female'].map(x=>`<option ${x===st.sex?'selected':''}>${x}</option>`).join('')}</select></div>
-  <p style="margin:6px 0"><b style="font-size:28px">${fmt(last?.[1])}</b> <span class="mute">in ${last?.[0]}</span></p>
-  ${lineChart([{pts:reg,c:css('--lab')},{pts:nat,c:css('--mute'),dash:1}],{marks:[{x:2014,t:'2014 break'},{x:2021,t:'2021'}]})}
-  <div class="legend"><span><i style="background:var(--lab)"></i>${s.nuts2}</span><span><i style="background:var(--mute)"></i>Turkey (weighted by 15+ pop.)</span></div>
-  ${labRank(Math.max(...D.labRows.map(r=>r.year)),[s.nuts2])}
-  <p class="mute">HLFS. Survey redesigns in 2014 and 2021; 2020 is the COVID year. Wages are nominal.</p>`;
+  const y=labY(),reg=labYears().map(yy=>[yy,labVal(s.nuts2,yy,st.lab,st.sex)]),cur=labVal(s.nuts2,y,st.lab,st.sex),tv=natSeries().find(p=>p[0]===y)?.[1];
+  const provs=D.provinces.provinces.features.filter(f=>f.properties.nuts2===s.nuts2).map(f=>f.properties.name);
+  const pop=D.labRows.find(r=>r.nuts2===s.nuts2&&r.year===y&&r.sex==='total')?.pop15;
+  const ser=[{pts:reg,c:css('--lab'),name:REG(s.nuts2)},{pts:natSeries(),c:css('--mute'),dash:1,name:'Turkey'}];
+  return `<h3 style="color:var(--lab)">Labor · ${esc(REG(s.nuts2))} region</h3>
+  <div class="note">${s.nuts2} covers ${provs.map(esc).join(' and ')}${pop?`, about ${fmt(pop/1e6,1)} million people aged 15+`:''}. Survey data stop at this level, so a plant's local effect is diluted across the whole region.</div>
+  ${labControls('l')}
+  <p style="margin:6px 0"><b style="font-size:28px">${fmt(cur)}</b> <span class="mute">${esc(unitOf(st.lab))} in ${y} · Turkey ${fmt(tv)}</span></p>
+  ${lineChart(ser,{marks:[{x:2014,t:'2014 survey'},{x:2021,t:'2021 survey'},...(st.site==='akkuyu'?[{x:2018,t:'2018 build'}]:[])],unit:unitOf(st.lab)})}
+  ${keyOf(ser)}
+  ${labRank(y,[s.nuts2])}${labNotes()}`;
 }
 
 function nuclearInfo(s,k){
   const pts=s.points.map(id=>D.sitePts[id]);
   const reac=D.nuclear.reactors.filter(r=>r.Country==='Türkiye'&&r.Name.toLowerCase().startsWith(k));
   const comps=D.nuclear.sites.filter(c=>c.role==='comparator'&&(c.matches==='any'||String(c.matches).split(';').includes(s.label)));
-  const A=1980,B=2027,pc=y=>((y-A)/(B-A)*100).toFixed(1),yr=d=>d?new Date(d).getUTCFullYear()+new Date(d).getUTCMonth()/12:null;
   return `<h3 style="color:var(--nuc)">Nuclear</h3>
-  <p class="mute" style="margin-top:0">${esc(s.status)}</p>
-  ${reac.length?`<div class="kv">${reac.map(r=>`<b>${esc(r.Name)}</b><span>${esc(r.Status)}${r.Capacity?' · '+fmt(r.Capacity,0)+' MW':''}${r.ConstructionStartAt?' · built from '+esc(r.ConstructionStartAt):''}</span>`).join('')}</div>`:''}
-  <p class="mute">Rings on the map: 10, 30 and 50 km${pts.length>1?' around each candidate':''}.</p>
-  <div id="comp-sec"><h4 style="margin:16px 0 6px">Comparison plants for ${esc(s.label)}</h4>
-  <div class="tl">${comps.map(c=>{const a=yr(c.construction_start),b=yr(c.commercial_operation),g=c.grid_connection_year;
-    return `<div><div class="row" style="margin:0;justify-content:space-between"><b>${esc(c.name)}</b><span class="mute">${esc(c.country)} · ${fmt(c.construction_to_commercial_years)} yrs</span></div>
-    <div class="track"><span class="seg" style="left:${pc(a)}%;width:${pc(b)-pc(a)}%;background:var(--nuc);opacity:.35"></span>${g?`<span class="dot" style="left:${pc(g+.5)}%" title="grid connection"></span>`:''}<span class="seg" style="left:${pc(b)}%;width:1.2%;background:var(--nuc)"></span></div></div>`}).join('')}
-  <div class="axis"><span>${A}</span><span>2000</span><span>2027</span></div></div>
-  <div class="legend" style="margin-top:6px"><span><i style="background:var(--nuc);opacity:.35;height:8px"></i>construction</span><span><i style="background:var(--ink);width:4px;height:12px"></i>grid connection</span><span><i style="background:var(--nuc);height:8px"></i>commercial operation</span></div></div>
+  <p style="margin-top:0">${esc(s.status)}</p>
+  ${reac.length?`<div class="kv">${reac.map(r=>`<b>${esc(r.Name)}</b><span>${fmt(r.Capacity,0)} MW${r.ConstructionStartAt?' · construction from '+esc(r.ConstructionStartAt):''}</span>`).join('')}</div><p class="mute">Reactor list from GeoNuclearData (to March 2024).</p>`:''}
+  <p class="mute">Rings on the map: 10, 30 and 50 km${pts.length>1?' around each candidate':''}. The 10 km ring is the area we would test; 30–50 km is the comparison area.</p>
+  <div id="comp-sec"><h4 style="margin:16px 0 6px">Plants abroad matched to ${esc(s.label)}</h4>
+  ${timeline(comps,true)}</div>
   ${lookback(comps)}`;
 }
 
-function siteSummary(s,k){ // Info page for a site: one line per layer, open the layer for detail
+function siteSummary(s,k){ // Info page for a site: one line per page, open the page for detail
   const lc=s.points.map(id=>lcGet(id,'0-10km',2022)).filter(Boolean)[0];
   const lab=labVal(s.nuts2,2022,'sh_agri','total');
   const go=(p,t,c)=>`<div class="card" data-page="${p}" style="border-left:4px solid ${c}"><b>${t}</b><div class="mute" style="margin-top:4px">`;
   return `<p style="margin:14px 0 4px">${esc(s.status)}</p>
-  ${go('agri','Agriculture','var(--agri)')}Cropland is ${fmt(lc?.cropland)}% of land within 10 km (2022, ESA CCI). District crop yields and land-cover trends inside.</div></div>
-  ${go('labor','Labor','var(--lab)')}Agriculture is ${fmt(lab)}% of employment in ${s.nuts2} (2022, HLFS). Region vs Turkey over time inside.</div></div>
-  ${go('nuclear','Nuclear','var(--nuc)')}Reactors, distance rings, comparison plants and the before/after look-back inside.</div></div>
-  ${go('sim','Simulation','var(--copper)')}Pick comparison plants and an event moment (placeholder until the model is ready).</div></div>`;
+  ${go('agri','Agriculture','var(--agri)')}Cropland is ${fmt(lc?.cropland)}% of land within 10 km (2022, satellite). District crop yields and land-cover trends inside.</div></div>
+  ${go('labor','Labor','var(--lab)')}Agriculture is ${fmt(lab)}% of jobs in region ${esc(REG(s.nuts2))} (2022, HLFS). Region vs Turkey over time inside.</div></div>
+  ${go('nuclear','Nuclear','var(--nuc)')}Reactors, distance rings and the ${D.nuclear.sites.filter(c=>c.role==='comparator'&&(c.matches==='any'||String(c.matches).split(';').includes(s.label))).length} plants abroad matched to this site.</div></div>
+  ${go('evidence','Evidence','var(--copper)')}${k==='akkuyu'?'Since construction began in 2018: nothing unusual in Gülnar crop yields or TR62 jobs, compared with similar places.':'No plant here yet. Around plants abroad, nearby farmland changed about as much as land farther away.'}</div></div>`;
 }
 function renderEvidence(){
-  const E=D.evidence||{img:{}},el=$('evidence');const f2=v=>v==null?'–':(+v).toFixed(2),pp=v=>v==null?'–':(+v).toFixed(2);
+  const E=D.evidence||{img:{}},el=$('evidence');const f2=v=>v==null?'–':(Math.abs(v)<0.005?0:+v).toFixed(2),pp=v=>v==null?'–':(+v).toFixed(2);
   const img=(k,alt)=>E.img[k]?`<img class="fig" src="${E.img[k]}" alt="${esc(alt)}" data-zoom="${k}" title="Click to enlarge">`:'<div class="ph">Figure not built yet.</div>';
   const OUT={cropland_share:'Cropland',builtup_share:'Built-up'},TERM={prep:'2 years before construction',build:'During construction',operate:'After grid connection'},SAMP={greenfield:'New sites (3)',all6:'All 6 plants'};
   const phase=(E.phase||[]).filter(r=>TERM[r.term]);
   const LABN={sh_agri:'Agriculture share of jobs',sh_constr:'Construction share of jobs',informal_rate_agri:'Informality in agriculture',emp_rate:'Employment rate',lfp:'Labor force participation',log_wage_median:'Median wage (log)'};
+  const agri=(E.labor||[]).find(r=>r.outcome==='sh_agri'),con=(E.labor||[]).find(r=>r.outcome==='sh_constr');
   el.innerHTML=`<h2>Evidence</h2>
-  <p class="mute" style="margin-top:0">What happened around plants that were already built, estimated with difference-in-differences and synthetic control. The other pages describe; this page tests. Simulation will build on these estimates.</p>
-  <div class="ebox"><b>So far: no clear effect.</b> Cropland and built-up land near the plants move about the same as land 30–50 km away. The one clear gap is Shin Hanul (South Korea), where built-up land rose about 1.2 points after construction started, next to older reactors. For Akkuyu, crop yields and jobs in TR62 stay within what you would expect by chance.</div>
+  <p class="mute" style="margin-top:0">What happened around plants that were already built. The other pages describe; this page tests, using two standard methods (difference-in-differences and synthetic control, explained at the bottom).</p>
+  <div class="ebox"><b>So far: no clear effect.</b> Cropland and built-up land within 10 km of the plants changed about as much as land 30–50 km away. The one visible gap is Shin Hanul (South Korea), where built-up land rose about 1.2 points after construction began; it sits next to older reactors, so new roads and housing for the whole complex may explain it. For Akkuyu, crop yields and jobs in its region stay within what chance would produce.
+  ${agri&&con?`<br><br><b>How small is "no effect"?</b> In region TR62 this design would only notice a change of about ${fmt(con.mde90_workers/1000,0)},000 construction workers or ${fmt(agri.mde90_workers/1000,0)},000 farm workers. Smaller local effects can exist and still go unseen.`:''}</div>
 
   <h3 style="color:var(--nuc)">1 · Land around foreign plants</h3>
-  <p>Each panel compares the 0–10 km ring (blue) with the 30–50 km ring around the same plant (grey dashes). The shaded gap is the estimated effect. Lines mark construction, grid connection and commercial operation.</p>
-  ${img('event_builtup','Built-up land, near vs far ring, by plant')}
-  <p class="mute">Built-up land. Click a figure to enlarge.</p>
-  ${img('event_cropland','Cropland, near vs far ring, by plant')}
-  <p class="mute">Cropland.</p>
-  <h4 style="margin:12px 0 4px">Pooled estimate by phase (percentage points of land, near minus far ring)</h4>
-  <table class="pt et"><tr><th>Phase</th><th>Sample</th><th>Cropland</th><th>p</th><th>Built-up</th><th>p</th></tr>
+  <p>Each panel compares the 0–10 km ring (blue) with the 30–50 km ring around the same plant (grey dashes). The shaded gap is the estimated effect. Vertical lines mark construction, grid connection and commercial operation. Click a figure to enlarge.</p>
+  <div>
+  <div>${img('event_builtup','Built-up land, near vs far ring, by plant')}<p class="mute">Built-up land.</p></div>
+  <div>${img('event_cropland','Cropland, near vs far ring, by plant')}<p class="mute">Cropland.</p></div></div>
+  <h4 style="margin:12px 0 4px">Average effect by phase, all plants pooled (percentage points of land, near ring minus far ring)</h4>
+  <table class="pt et"><tr><th>Phase</th><th>Plants</th><th>Cropland</th><th>p</th><th>Built-up</th><th>p</th></tr>
   ${['greenfield','all6'].flatMap(sm=>Object.keys(TERM).map(t=>{const g=o=>phase.find(r=>r.term===t&&r.sample===sm&&r.outcome===o)||{};const c=g('cropland_share'),b=g('builtup_share');
     return `<tr><td>${TERM[t]}</td><td>${SAMP[sm]}</td><td>${f2(c.beta)}</td><td>${pp(c.p_wcr)}</td><td>${f2(b.beta)}</td><td>${pp(b.p_wcr)}</td></tr>`})).join('')}</table>
-  <p class="mute">p = wild cluster bootstrap. With only 3–6 plants it is a rough guide, not a formal test. None is below 0.10.</p>
+  <p class="mute">Read 0.30 as "0.3% of the land near the plant shifted, relative to land farther away". No p-value is below 0.10, and with only 3–6 plants they are a rough guide.</p>
 
-  <h3 style="color:var(--nuc)">2 · Akkuyu: synthetic control vs simple DiD</h3>
-  <p>Blue is what happened. Orange is a "synthetic Akkuyu" built from weighted districts or regions that looked like it before construction. Grey is the simple DiD comparison (the plain average of the same donors). Both counterfactuals give nearly the same answer after 2018, but the synthetic control tracks the years before much better, so it is the more believable one.</p>
+  <h3 style="color:var(--nuc)">2 · Akkuyu: synthetic control vs simple comparison</h3>
+  <p>Blue is what happened. Orange is a "synthetic Akkuyu" built from a weighted mix of districts or regions that looked like it before construction. Grey is a simple comparison with the plain average of the same places. Both give nearly the same answer after 2018, but the synthetic version tracks the years before much better, so it is the more believable one.</p>
   ${img('scm_vs_did_akkuyu','Akkuyu synthetic control vs simple DiD: yields and jobs')}
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
   <div><h4 style="margin:12px 0 4px">Crop yields, Gülnar district (from 2018)</h4>
   <table class="pt et"><tr><th>Crop</th><th>Gap</th><th>p</th></tr>${(E.yields||[]).map(r=>`<tr><td>${esc(CROPS[r.crop]||r.crop)}</td><td>${r.mean_post_gap>=0?'+':''}${Math.round(100*r.mean_post_gap)}%</td><td>${pp(r.p_perm)}</td></tr>`).join('')}</table>
-  <p class="mute">Gap in log yield, read as roughly percent. TÜİK district yields are partly estimates, so treat them with care.</p></div>
-  <div><h4 style="margin:12px 0 4px">Jobs in TR62 (2018–2022, excl. 2020)</h4>
-  <table class="pt et"><tr><th>Outcome</th><th>Gap</th><th>p</th><th>Detectable</th></tr>${(E.labor||[]).map(r=>`<tr><td>${esc(LABN[r.outcome]||r.outcome)}</td><td>${f2(r.gap_excl_2020)}</td><td>${pp(r.p_gap)}</td><td>±${f2(r.mde90)}</td></tr>`).join('')}</table>
-  <p class="mute">Percentage points (log points for wages). "Detectable" is the smallest effect this design could pick up 90% of the time.</p></div></div>
+  <p class="mute">Gap between real and synthetic Gülnar, roughly in percent. Not evidence of an effect: Gülnar's figures show a 2011 reporting error and administrative yield estimates (see Agriculture).</p></div>
+  <div><h4 style="margin:12px 0 4px">Jobs in region TR62 (2018–2022, without 2020)</h4>
+  <table class="pt et"><tr><th>Outcome</th><th>Gap</th><th>p</th><th>Smallest visible</th></tr>${(E.labor||[]).map(r=>`<tr><td>${esc(LABN[r.outcome]||r.outcome)}</td><td>${f2(r.gap_excl_2020)}</td><td>${pp(r.p_gap)}</td><td>±${f2(r.mde90)}</td></tr>`).join('')}</table>
+  <p class="mute">Percentage points. "Smallest visible" is the smallest effect this design would pick up 9 times out of 10.</p></div></div>
 
   <h3 style="color:var(--nuc)">3 · Checks</h3>
-  <p>A fake construction date 5 years early should show no effect. It doesn't: ${(E.placebo||[]).filter(r=>r.sample==='all6').map(r=>`${OUT[r.outcome].toLowerCase()} ${f2(r.beta)} (p ${pp(r.p_wcr)})`).join(', ')} (the 4 plants with enough years before construction).</p>
+  <p>A fake construction date 5 years early should show no effect, and it doesn't: ${(E.placebo||[]).filter(r=>r.sample==='all6').map(r=>`${OUT[r.outcome].toLowerCase()} ${f2(r.beta)} (p ${pp(r.p_wcr)})`).join(', ')}, for the 4 plants with enough years before construction.</p>
+  <p>Next: a 30 m Landsat vegetation check around Akkuyu, which sees individual fields and goes back to 1990.</p>
 
   <h3 style="color:var(--nuc)">What the data can and cannot show</h3>
   <ul style="padding-left:18px;line-height:1.6">
   <li><b>Can:</b> rule out large changes in farmland or built-up land around plants, and large shifts in regional job shares.</li>
-  <li><b>Cannot:</b> see small effects. Land cover is 300 m pixels, so a plant's own fenced site barely registers. Labor data are regional (NUTS-2), so a few thousand local jobs disappear in a region of millions.</li>
-  <li><b>Few plants:</b> 6 comparison plants and one Turkish site, so p-values are coarse.</li>
+  <li><b>Cannot:</b> see small effects. Land cover is 300 m pixels, so a plant's own fenced site barely registers. Labor data are regional, so a few thousand local jobs disappear in a region of millions, and workers living in site dormitories are missed.</li>
+  <li><b>Few plants:</b> 6 plants abroad and one Turkish site, so p-values are coarse.</li>
   <li><b>Breaks:</b> survey redesigns in 2014 and 2021, COVID in 2020, and partly estimated district yields.</li></ul>
-  <p class="mute">Scripts: code/2_analysis/01–05. Tables: data/output/nuclear/.</p>`;
+
+  <h3>Words used on this page</h3>
+  <dl class="gl">
+  <dt>Difference-in-differences</dt><dd>Compare the change near the plant with the change farther away over the same years. What changed only near the plant is the effect.</dd>
+  <dt>Synthetic control</dt><dd>Build a stand-in for the plant's area from a weighted mix of similar places that got no plant, chosen to match it before construction.</dd>
+  <dt>p-value</dt><dd>How often a gap this large would appear by chance. Below 0.10 is usually taken as a signal; none here is.</dd>
+  <dt>Percentage point</dt><dd>A change in a share: from 20% to 21% is 1 percentage point.</dd>
+  <dt>Placebo</dt><dd>Running the same test where or when nothing happened. It should find nothing.</dd>
+  </dl>
+  <p class="mute">Scripts: code/2_analysis/01–06. Tables: data/output/nuclear/.</p>`;
   el.querySelectorAll('[data-zoom]').forEach(i=>i.onclick=()=>{const b=document.createElement('div');b.id='lightbox';b.innerHTML=`<img src="${i.src}" alt="${esc(i.alt)}">`;b.onclick=()=>b.remove();document.body.append(b)});
 }
 function renderInfo(){
@@ -450,8 +524,7 @@ function renderInfo(){
   on('a-crop',e=>{st.crop=e.target.value;drawDistricts();renderInfo()});
   on('a-met',e=>{st.metric=e.target.value;drawDistricts();renderInfo()});
   on('a-year',e=>{st.year=+e.target.value;drawDistricts();renderInfo();$('a-year')?.focus()});
-  on('l-var',e=>{st.lab=e.target.value;drawNuts();renderInfo()});
-  on('l-sex',e=>{st.sex=e.target.value;drawNuts();renderInfo()});
+  nat('l-lvar',v=>st.lab=v,drawNuts);nat('l-lsex',v=>st.sex=v,drawNuts);nat('l-lyear',v=>st.labYear=+v,drawNuts);
   const b=$('back');if(b)b.onclick=e=>{e.preventDefault();setSite(null)};
 }
 
@@ -464,13 +537,21 @@ function renderSim(){
 
 // ---------- controls ----------
 $('home').onclick=()=>setSite(null);
-$('sites').onclick=e=>{const b=e.target.closest('[data-s]');if(b)setSite(st.site===b.dataset.s?null:b.dataset.s)};
+$('sites').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;if(st.page==='evidence'||st.page==='policy')setPage('info');setSite(st.site===b.dataset.s?null:b.dataset.s)};
+// The address keeps the site and page (e.g. #site=akkuyu&page=agri), so a view can be shared as a link
+let hashReady=false; // don't overwrite a shared link before it has been read
+function saveHash(){if(ti>=0||!hashReady)return;const q=new URLSearchParams();if(st.site)q.set('site',st.site);if(st.page!=='info')q.set('page',st.page);
+  const h=q.toString();if(('#'+h)!==location.hash&&!(h===''&&location.hash===''))history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}
+function readHash(){const q=new URLSearchParams(location.hash.slice(1)),s=q.get('site'),p=q.get('page');hashReady=true;
+  if(p&&document.querySelector(`#pages [data-p="${p}"]`))setPage(p);if(s&&SITES[s])setSite(s);return !!(s||p)}
+addEventListener('hashchange',()=>{if(map&&ti<0){const q=new URLSearchParams(location.hash.slice(1));setPage(q.get('page')||'info');setSite(SITES[q.get('site')]?q.get('site'):null)}});
 // One page at a time: Info, Agriculture, Labor, Nuclear each open their own panel and map layer; Simulation keeps the map
 function setPage(p){
   st.page=p;document.querySelectorAll('#pages [data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));
   const side=['sim','policy','evidence'].includes(p);if(!side)st.layers={agri:p==='agri',labor:p==='labor',nuclear:true};
   $('info').hidden=side;$('sim').hidden=p!=='sim';$('policy').hidden=p!=='policy';$('evidence').hidden=p!=='evidence';$('policy').scrollTop=0;$('evidence').scrollTop=0;
-  document.querySelector('main').classList.toggle('wide',p==='evidence');if(p==='evidence')renderEvidence();setTimeout(()=>map&&map.invalidateSize(),50);if(map)draw();$('info').scrollTop=0;$('sim').scrollTop=0;document.querySelector('aside').scrollTop=0;
+  document.querySelector('main').classList.toggle('full',p==='evidence'||p==='policy'); /* no map on these two: full width */
+  if(p==='evidence')renderEvidence();setTimeout(()=>map&&map.invalidateSize(),50);if(map)draw();$('info').scrollTop=0;$('sim').scrollTop=0;document.querySelector('aside').scrollTop=0;
 }
 $('pages').onclick=e=>{const b=e.target.closest('[data-p]');if(b)setPage(b.dataset.p)};
 $('sim-win').oninput=e=>$('sim-winv').textContent=`±${e.target.value} years`;
@@ -479,37 +560,17 @@ $('sim-win').oninput=e=>$('sim-winv').textContent=`±${e.target.value} years`;
 const byText=(sel,txt)=>()=>[...document.querySelectorAll(sel)].find(e=>e.offsetParent&&e.textContent.includes(txt));
 const inInfo=sel=>()=>[...document.querySelectorAll('#info '+sel)].find(e=>e.getClientRects().length);
 const TOUR=[
-  {site:null,go:'info',t:'Welcome',b:'This dashboard looks at Turkey\'s three planned nuclear sites and what plants abroad tell us about their effect on farming and jobs. The tour takes about a minute.'},
-  {el:'#sites',t:'Pick a site',b:'Akkuyu (Mersin), Sinop, or the Thrace candidates (İğneada and Kıyıköy). Click a site again, or the title, to go back to all of Turkey.'},
-  {el:'#pages',t:'Pages',b:'Info, Agriculture, Labor and Nuclear each open their own side panel and colour the map. Simulation and Policy are on the right.'},
-  {el:'aside',go:'labor',t:'All of Turkey',b:'With no site picked, Agriculture and Labor show Turkey-wide figures. The three site regions are outlined in the ranking so you can compare them with the rest of the country.'},
-  {site:'akkuyu',go:'info',el:'#map',t:'Zooming in: Akkuyu',b:'Picking a site zooms the map to its province. The dashed circles are 10, 30 and 50 km from the plant.'},
-  {el:inInfo('.card'),t:'Info cards',b:'One card per topic with a headline number. To go deeper, use the page buttons in the top bar.'},
-  {el:'[data-p=agri]',go:'agri',t:'Open Agriculture',b:'Click Agriculture in the top bar. The map colours the districts and the side panel switches to farm data.'},
-  {el:inInfo('.row'),t:'Agriculture: choose a crop',b:'Pick a crop and a measure (yield, production or harvested area), and drag the slider to change the year. Data: TÜİK, by district.'},
-  {el:inInfo('.bars'),t:'Districts ranked',b:'Each bar is one district of the province. Bar colours match the district colours on the map. Hover over the map to see a district\'s value.'},
-  {el:'#lc-sec',t:'Land cover around the plant',b:'From satellite data (ESA CCI). For each ring, the top bar is 2000 and the bottom bar is 2022, split into cropland, forest, built-up and so on. The line shows cropland share over time.'},
-  {el:'[data-p=labor]',go:'labor',t:'Switch to Labor',b:'Click Labor in the top bar. The map now colours the 26 regions, with the site\'s region outlined.'},
-  {el:inInfo('svg'),t:'Labor: region vs Turkey',b:'The solid line is the site\'s region and the dashed line is Turkey. Dotted lines mark survey redesigns (2014, 2021), so jumps there are not real changes.'},
-  {el:inInfo('.bars'),t:'All regions ranked',b:'All 26 regions for the latest year, coloured like the map. The site\'s region has a plum outline. Change the indicator or sex with the menus above.'},
-  {el:'[data-p=nuclear]',go:'nuclear',t:'Switch to Nuclear',b:'Click Nuclear in the top bar for the reactors, the distance rings and the comparison plants abroad.'},
-  {el:'#comp-sec',t:'Nuclear: comparison plants',b:'Plants abroad we use as examples. The bars show construction (light), grid connection (black mark) and commercial operation (plum). Long bars mean long delays.'},
-  {el:inInfo('table'),t:'Before and after',b:'Cropland and built-up land within 10 km of each comparison plant, 3 years before vs after it connected to the grid. A first look, before the proper analysis.'},
-  {el:'[data-p=evidence]',go:'evidence',t:'Open Evidence',b:'Click Evidence in the top bar. The other pages describe; this one tests. It has the regression results from plants already built. The panel widens so the figures are readable.'},
-  {el:'#evidence .ebox',t:'The headline',b:'One line on what the analysis found so far. Right now: no clear effect on farmland or jobs, except built-up land at Shin Hanul.'},
-  {el:()=>document.querySelector('#evidence img.fig'),t:'Near vs far rings',b:'For each foreign plant, land within 10 km (blue) against land 30–50 km away (grey). The shaded gap is the estimated effect. Click any figure to enlarge it.'},
-  {el:()=>document.querySelectorAll('#evidence img.fig')[2],t:'Akkuyu: synthetic control',b:'What happened at Akkuyu (blue) against a "synthetic Akkuyu" made from similar places (orange) and a simple average (grey). The tables below give the gaps and how unusual they are.'},
-  {el:()=>[...document.querySelectorAll('#evidence h3')].at(-1),t:'Limits',b:'What this data can and cannot detect. Worth reading before quoting any number.'},
-  {el:'[data-p=sim]',go:'sim',t:'Open Simulation',b:'Click Simulation in the top bar. This is where we will estimate what a plant could do to the site, using plants abroad as examples. The model is still being built, so the controls show what it will take.'},
-  {el:'#sim-comp',t:'Comparison plants',b:'Tick the plants abroad to learn from. The suggested ones are similar to this site in reactor type, coast or economy.'},
-  {el:()=>$('sim-event').closest('.row'),t:'Event moment',b:'When the effect is measured from: construction start, grid connection, commercial operation, or all three. Each can affect farms and jobs differently, and long delays matter too.'},
-  {el:()=>$('sim-out').closest('.row'),t:'Outcome',b:'What to look at: crop yields, harvested area, cropland around the plant, or labor indicators.'},
-  {el:()=>$('sim-win').closest('.row'),t:'Window',b:'How many years before and after the event to compare.'},
-  {el:'#sim .ph',t:'Simulation vs promises',b:'The simulated effect will sit next to the official promises for jobs and land, so you can see whether they hold up.'},
-  {el:'[data-p=policy]',go:'policy',t:'Open Policy',b:'Click Policy in the top bar. This side compares Turkey\'s rules and promises with the countries we compare against. It is being filled in by the legal team.'},
-  {el:()=>document.querySelectorAll('#policy .pt')[0],t:'Rules compared',b:'Topic by topic, from licensing and environmental assessment to liability, waste and land compensation: what Turkey requires, what the other countries require, and where the gaps are.'},
-  {el:()=>document.querySelectorAll('#policy .pt')[1],t:'Promises checked',b:'Each official promise (jobs, farmland, regional growth), where it comes from, what the simulation suggests, and whether it holds.'},
-  {site:null,go:'info',t:'You\'re set',b:'Reopen this tour any time with the “? Tour” button at the top right.'}];
+  {site:null,go:'info',t:'Welcome',b:'This dashboard asks what Turkey\'s three planned nuclear plants could do to farming and jobs nearby, using six plants abroad that are already built. The tour takes about a minute.'},
+  {el:'#info .hero',t:'The question and the answer so far',b:'The short version is here. The rest of the dashboard shows the data behind it.'},
+  {el:'#sites',t:'Pick a site',b:'Akkuyu (Mersin, under construction), Sinop (planned) or Thrace (two candidate sites). Click it again, or the title, to go back to all of Turkey.'},
+  {el:'#pages',t:'Pages',b:'Agriculture, Labor and Nuclear colour the map and change the side panel. Evidence holds the tests. Simulation and Policy are still being built.'},
+  {site:'akkuyu',go:'agri',el:'#map',t:'Agriculture at Akkuyu',b:'Districts of Mersin coloured by the crop measure you pick. The legend at the bottom left gives the scale, which stays the same across years. Dashed circles are 10, 30 and 50 km from the plant.'},
+  {el:inInfo('.row'),t:'Choose crop, measure and year',b:'Hover any district on the map, or any point on a chart, to read its exact value.'},
+  {el:'#lc-sec',t:'Land cover from satellites',b:'How the land within each ring splits into cropland, forest, built-up and so on, in 2000 and 2022.'},
+  {go:'labor',el:'aside',t:'Labor',b:'Jobs data exist only for large regions: Akkuyu\'s region covers Adana and Mersin. The chart compares it with Turkey; the ranking shows all 26 regions.'},
+  {go:'nuclear',el:'#comp-sec',t:'Plants abroad',b:'The plants we learn from, how long each took to build, and why each was chosen.'},
+  {site:null,go:'evidence',el:'#evidence .ebox',t:'Evidence',b:'What the tests found, how small an effect they could have missed, and a glossary of the terms used.'},
+  {site:null,go:'info',t:'You\'re set',b:'Reopen this tour any time with “? Tour” at the top right. The address bar keeps your site and page, so you can share a view as a link.'}];
 let ti=-1;
 function tourEnd(){ti=-1;$('tour-ring')?.remove();$('tour-card')?.remove();try{localStorage.setItem('tourSeen','1')}catch(e){}if(st.site)setSite(null);setPage('info');$('info').scrollTop=0}
 function tourShow(i){
@@ -540,7 +601,7 @@ function tourShow(i){
 addEventListener('keydown',e=>{if(e.key==='Escape')$('lightbox')?.remove();if(ti<0)return;if(e.key==='Escape')tourEnd();if(e.key==='ArrowRight')$('tour-next').click();if(e.key==='ArrowLeft'&&ti>0)tourShow(ti-1)});
 addEventListener('resize',()=>{if(ti>=0)tourShow(ti)});
 $('tour-btn').onclick=()=>tourShow(0);
-load().then(()=>{let seen=false;try{seen=localStorage.getItem('tourSeen')==='1'}catch(e){}if(!seen&&!/notour/.test(location.hash))setTimeout(()=>tourShow(0),400)})
+load().then(()=>{const linked=readHash();let seen=false;try{seen=localStorage.getItem('tourSeen')==='1'}catch(e){}if(!seen&&!linked&&!/notour/.test(location.hash))setTimeout(()=>tourShow(0),400)})
   .catch(err=>{$('loading').textContent='Could not load the data files: '+err.message});
 }
 </script>
